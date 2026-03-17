@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>うむいのわ | 協賛募集・イベントガイド</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;700;800&family=Shippori+Mincho:wght@400;500;700&family=Noto+Serif+JP:wght@200;300;400;700&display=swap');
+        :root { --white: #ffffff; --soft-blue: #e0f2fe; --soft-yellow: #fef9c3; --text-main: #2d3748; --accent-blue: #7dd3fc; --accent-yellow: #fde047; }
+        body { background-color: var(--white); color: var(--text-main); font-family: 'Shippori Mincho', 'Noto Serif JP', serif; overflow-x: hidden; line-height: 1.8; }
+        
+        .old-mincho-num { font-family: 'TsukuAOldMincho-B', '筑紫Aオールド明朝', 'Shippori Mincho B1', serif; font-weight: 700; letter-spacing: 0.05em; }
+        
+        #hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: linear-gradient(to bottom, #f0f9ff, #ffffff); }
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; background: radial-gradient(circle at 20% 30%, var(--soft-blue) 0%, transparent 40%), radial-gradient(circle at 80% 70%, var(--soft-yellow) 0%, transparent 40%); filter: blur(80px); opacity: 0.5; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .serif-bold { font-weight: 700; letter-spacing: 0.15em; }
+        .serif-light { font-weight: 200; letter-spacing: 0.3em; }
+        
+        .plan-card { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .plan-card.active { background: #ffffff; border-color: var(--accent-blue); box-shadow: 0 10px 25px -5px rgba(125, 211, 252, 0.3); transform: translateY(-4px); }
+        .artist-card, .company-card, .detail-card { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8); transition: all 0.4s ease; }
+        .artist-card:hover, .company-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(125, 211, 252, 0.1); background: rgba(255, 255, 255, 0.9); cursor: pointer; }
+        .deco-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--accent-blue), var(--accent-yellow)); margin: 2rem auto; }
+        
+        .nav-link { font-size: 13px; letter-spacing: 0.1em; transition: color 0.3s; position: relative; padding-bottom: 4px; }
+        .nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background-color: var(--accent-blue); transition: width 0.3s ease; }
+        .nav-link:hover::after, .nav-link.active-link::after { width: 100%; }
+        
+        .page-view { display: none; animation: fadeIn 0.6s ease-out forwards; }
+        .page-view.active-view { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .hero-title-wrap { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8); background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); padding: 4rem 2.5rem; border-radius: 2rem; max-width: 90%; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .story-paragraph { font-size: 1rem; line-height: 2.4; color: #4a5568; margin-bottom: 2.5rem; font-weight: 300; letter-spacing: 0.05em; }
+        @media (max-width: 768px) { .story-paragraph { font-size: 0.95rem; line-height: 2.2; margin-bottom: 2rem; } }
+        .story-highlight { color: #0284c7; font-weight: 700; background: linear-gradient(transparent 70%, #e0f2fe 70%); }
+        
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        .floating-btn { animation: float 4s ease-in-out infinite; }
+        
+        .video-blend { mix-blend-mode: multiply; filter: contrast(1.1) saturate(1.1); }
+
+        .ticker-container { width: 100%; overflow: hidden; background: rgba(255,255,255,0.7); backdrop-filter: blur(8px); border-top: 1px solid rgba(224, 242, 254, 0.5); padding: 1rem 0; white-space: nowrap; position: relative; }
+        .ticker-track { display: inline-flex; width: max-content; animation: ticker 80s linear infinite; }
+        .ticker-track:hover { animation-play-state: paused; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    </style>
+</head>
+<body class="antialiased relative">
+
+<div class="bg-glow"></div>
+
+<!-- ヘッダー -->
+<nav class="fixed w-full z-50 py-4 px-4 md:px-8 grid grid-cols-1 xl:grid-cols-12 items-center gap-y-4 bg-white/90 backdrop-blur-md border-b border-white/40 shadow-sm min-h-[80px]">
+    <div class="xl:col-span-2 flex justify-center xl:justify-start xl:pl-4">
+        <span class="text-sm md:text-base text-sky-800 font-serif tracking-[0.2em] font-bold">Presented by</span>
+    </div>
+    <div class="xl:col-span-3 flex justify-center cursor-pointer" onclick="navigateTo('home')">
+        <span class="text-2xl md:text-3xl font-serif font-bold text-stone-800 tracking-widest whitespace-nowrap">特別協賛企業名</span>
+    </div>
+    <div class="xl:col-span-7 flex flex-wrap justify-center xl:justify-end gap-4 md:gap-6 text-slate-500 font-serif xl:pr-4 text-xs md:text-sm">
+        <a href="#" class="nav-link active-link text-sky-700 font-bold" data-nav="home" onclick="navigateTo('home'); return false;">ホーム</a>
+        <a href="#" class="nav-link" data-nav="sponsorship-page" onclick="navigateTo('sponsorship-page'); return false;">協賛のお願い</a>
+        <a href="#" class="nav-link" data-nav="facts-page" onclick="navigateTo('facts-page'); return false;">イベント実績</a>
+        <a href="#" class="nav-link" data-nav="artists-page" onclick="navigateTo('artists-page'); return false;">アーティスト</a>
+        <a href="#" class="nav-link" data-nav="program-page" onclick="navigateTo('program-page'); return false;">プログラム</a>
+        <a href="#" class="nav-link" data-nav="history-index" onclick="navigateTo('history-index'); return false;">過去の記録</a>
+        <a href="#" class="nav-link" data-nav="shop" onclick="navigateTo('shop'); return false;">ショップ</a>
+    </div>
+</nav>
+
+<button onclick="navigateTo('home', 'sponsorship-section')" class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-[100] bg-white/95 backdrop-blur-sm text-sky-600 px-5 py-4 md:px-8 md:py-5 rounded-full shadow-[0_10px_30px_rgba(2,132,199,0.15)] hover:bg-sky-50 transition-all hover:scale-105 floating-btn flex items-center gap-3 border border-sky-200/80">
+    <span class="text-xl md:text-2xl">🤝</span>
+    <span class="text-sm md:text-base font-bold serif-bold tracking-widest hidden sm:inline-block">協賛のお申し込み</span>
+</button>
+
+<main class="min-h-screen">
+    <div id="view-home" class="page-view active-view">
+        <section class="h-screen flex flex-col justify-center items-center relative overflow-hidden text-center">
+            <canvas id="hero-canvas"></canvas>
+            <div class="z-10 hero-title-wrap mt-20">
+                <p class="serif-light text-xs md:text-sm mb-6 text-sky-600 tracking-[0.6em] animate-pulse">音でつなぐ、ぼくらの未来。</p>
+                <h1 class="text-5xl md:text-7xl serif-bold leading-tight mb-8 text-stone-800">うむいのわ</h1>
+                <div class="deco-line"></div>
+            </div>
+        </section>
+
+        <section class="pt-32 pb-24 bg-white/80 backdrop-blur-sm reveal border-t border-b border-sky-50 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-sky-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-yellow-100/30 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+            <div class="max-w-4xl mx-auto px-6 relative z-10">
+                <div class="text-center mb-20">
+                    <p class="text-sky-600 font-serif tracking-[0.4em] text-xs mb-4">MESSAGE</p>
+                    <h2 class="text-3xl md:text-4xl serif-bold text-stone-800 leading-tight">あの日の記憶を、<br>僕らが未来へ手渡すために。</h2>
+                </div>
+                <div class="px-2 md:px-12 text-left">
+                    <p class="story-paragraph">
+                        <span class="mr-1">6</span>月<span class="mx-1">23</span>日、「慰霊の日」。<br>
+                        子供の頃の僕たちにとって、それはただの「学校が休みになる日」でした。<br class="hidden md:block">なぜ休みなのか、その本当の意味も深く考えず、<br class="block md:hidden">友達と無邪気に遊んで過ごした記憶があります。
+                    </p>
+                    
+                    <p class="story-paragraph">
+                        しかし大人になり、<span class="mr-1">6</span>月<span class="mx-1">23</span>日を迎えるたびに、<br class="hidden md:block">幼い頃におじいちゃんやおばあちゃんから聞いた戦争の話や、<br class="block md:hidden">平和祈念公園で学んだ悲惨な情景が、<br class="hidden md:block">静かに頭をよぎるようになりました。
+                    </p>
+
+                    <p class="story-paragraph">
+                        多くの尊い命が奪われた、あの凄惨な沖縄戦。<br>
+                        あれから約<span class="mx-1">80</span>年という長い月日が流れ、<br class="block md:hidden">戦禍を直接経験された方々は高齢となり、<br class="hidden md:block">当時のお話を直接伺うことができる機会は、<br class="block md:hidden">年々少なくなってきています。
+                    </p>
+
+                    <div class="my-16 md:my-24 text-center relative">
+                        <div class="absolute inset-0 bg-sky-50/50 skew-y-2 -z-10 rounded-3xl"></div>
+                        <p class="text-lg md:text-2xl font-bold text-sky-900 leading-loose py-8 px-4 tracking-wide">
+                            僕たち<span class="mx-1">30</span>歳前後の世代は、おそらく<br>
+                            <span class="story-highlight leading-relaxed">「戦争体験者から、生々しい声を直接聞くことができた最後の世代」</span><br>
+                            なのではないか。
+                        </p>
+                    </div>
+
+                    <p class="story-paragraph">
+                        僕たちは今、そんな強い危機感を抱いています。<br>
+                        沖縄が歩んできた道は、決して平坦なものではありませんでした。<br>
+                        戦後の焦土の中から立ち上がった後も、<br class="block md:hidden">コザ暴動や米軍にまつわる様々な事件・トラブルなど、<br class="hidden md:block">想像を絶するような苦難の連続でした。<br>
+                        それでも先人たちは泥まみれになりながら、歯を食いしばり、<br class="block md:hidden">今の豊かな沖縄を築き上げてくれました。
+                    </p>
+
+                    <p class="story-paragraph">
+                        その熱い想いと、命のバトン。<br>
+                        それを、僕たちの世代で決して止めてはいけない。<br class="hidden md:block">未来を生きる下の世代へと、<br class="block md:hidden">確実に繋いでいかなければならないと強く思いました。
+                    </p>
+
+                    <div class="my-16 text-center">
+                        <span class="inline-block w-16 h-px bg-sky-300"></span>
+                    </div>
+
+                    <p class="story-paragraph">
+                        今、僕たちには親がいて、兄弟姉妹がいて、<br class="block md:hidden">パートナーがいて、大切な友達がいます。<br>
+                        当たり前のように笑い合って過ごすこの生活は、<br class="block md:hidden">昔は決して「当たり前」ではありませんでした。<br class="hidden md:block">ご先祖様が必死に命のバトンを繋いできてくれたからこそ、<br class="block md:hidden">今の僕たちが存在しています。
+                    </p>
+
+                    <p class="story-paragraph">
+                        戦争の記憶が薄れゆく今の時代の中で、<br class="block md:hidden"><span class="mr-1">1</span>年に<span class="mx-1">1</span>回でいい。<br>
+                        「<span class="mr-1">6</span>月<span class="mx-1">23</span>日ってなんだろう」「慰霊の日ってなんだろう」<br class="block md:hidden">「今ある命は、どうやって繋がれてきたんだろう」と、<br class="hidden md:block">少しだけ立ち止まって考える時間を作りたい。
+                    </p>
+
+                    <p class="story-paragraph">
+                        そして、ただ悲しむだけではなく、<br>
+                        <span class="story-highlight">「先人たちの分も、僕たちは今を一生懸命に生きて、最高に楽しんでいかなきゃいけない」</span><br>
+                        と前を向けるように。<br>
+                        どんな悲しい過去や困難があっても、僕たちは音楽の力を信じ、<br class="block md:hidden">音楽を通してメッセージを伝えていきます。<br class="hidden md:block">
+                        音楽で、世代を超えた「想い（うむい）」の「輪（わ）」を作っていきたい。
+                    </p>
+
+                    <p class="story-paragraph text-center mt-20 mb-10 font-bold text-stone-800 text-lg md:text-xl tracking-widest border-b border-stone-200 pb-10">
+                        僕たちのこの想いに共感し、共に未来へ想いを繋いでくださる<br class="hidden md:block">パートナー企業様のご支援を心よりお待ちしております。
+                    </p>
+
+                    <div class="text-center pb-10">
+                        <button onclick="navigateTo('home', 'sponsorship-section')" class="bg-stone-800 hover:bg-stone-900 text-white px-12 py-5 rounded-full text-sm serif-bold transition-all shadow-xl hover:shadow-stone-400/50 inline-flex items-center gap-3 group">
+                            協賛メニューを見る <span class="transform transition-transform group-hover:translate-x-2">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sponsorship-section" class="py-32 reveal bg-white">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">協賛のお願い<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 mb-12">
+                    <div class="plan-card plan-btn-50000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(50000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Entry</p><span><span class="text-2xl old-mincho-num text-stone-700">5</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                    <div class="plan-card plan-btn-100000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(100000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Standard</p><span><span class="text-2xl old-mincho-num text-stone-700">10</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                    <div class="plan-card plan-btn-200000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(200000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Priority</p><span><span class="text-2xl old-mincho-num text-stone-700">20</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                    <div class="plan-card plan-btn-300000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(300000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Special</p><span><span class="text-2xl old-mincho-num text-stone-700">30</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                    <div class="plan-card plan-btn-500000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(500000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Partner</p><span><span class="text-2xl old-mincho-num text-stone-700">50</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                </div>
+                <div class="tier-content-container p-8 md:p-12 rounded-[2rem] bg-sky-50/30 border border-sky-100 min-h-[350px] transition-all duration-300 text-left"></div>
+            </div>
+        </section>
+
+        <section id="facts-section" class="py-24 bg-stone-50/50 reveal">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="bg-white rounded-[3rem] p-8 md:p-14 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.15)] border border-sky-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-sky-50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 relative z-10">
+                        <div class="space-y-6">
+                            <h4 class="text-lg font-bold text-stone-700 tracking-widest border-b border-stone-200 pb-3">FACTS <span class="text-sm font-normal text-stone-400 ml-2">これまでの軌跡</span></h4>
+                            <div class="space-y-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-stone-50 p-5 rounded-2xl border border-stone-100 gap-4 sm:gap-0 hover:bg-stone-100 transition-colors">
+                                    <div class="flex items-center gap-4"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm text-sky-500">👥</div><span class="text-sm font-bold text-stone-600">過去3回 累計動員数</span></div>
+                                    <div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num tracking-wide">5,000</span><span class="text-sm text-stone-500 ml-1 font-serif">人</span></div>
+                                </div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-stone-50 p-5 rounded-2xl border border-stone-100 gap-4 sm:gap-0 hover:bg-stone-100 transition-colors">
+                                    <div class="flex items-center gap-4"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm text-yellow-500">📱</div><span class="text-sm font-bold text-stone-600">SNS総リーチ数</span></div>
+                                    <div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num tracking-wide">30</span><span class="text-sm text-stone-500 ml-1 font-serif">万回</span></div>
+                                </div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-stone-50 p-5 rounded-2xl border border-stone-100 gap-4 sm:gap-0 hover:bg-stone-100 transition-colors">
+                                    <div class="flex items-center gap-4"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm text-stone-500">🎯</div><span class="text-sm font-bold text-stone-600">主なターゲット層</span></div>
+                                    <div class="text-right text-2xl font-bold text-sky-700"><span class="old-mincho-num">10</span><span class="text-sm text-stone-500 mx-1 font-serif">代〜</span><span class="old-mincho-num">40</span><span class="text-sm text-stone-500 ml-1 font-serif">代</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-6">
+                            <h4 class="text-lg font-bold text-stone-700 tracking-widest border-b border-stone-200 pb-3">REACH <span class="text-sm font-normal text-stone-400 ml-2">想定広告効果</span></h4>
+                            <div class="space-y-4">
+                                <div class="bg-sky-50/60 p-6 rounded-2xl border border-sky-100/50 hover:bg-sky-50 transition-colors">
+                                    <div class="flex justify-between items-start mb-2"><div class="flex items-center gap-3"><div class="text-2xl">📖</div><p class="text-sm font-bold text-stone-700">パンフレット配布数</p></div><div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num tracking-wide">2,000</span><span class="text-sm text-stone-500 ml-1 font-serif">部</span></div></div>
+                                    <p class="text-xs text-stone-500 font-serif mt-2">当日来場者へ直接手渡しで配布し、確実に手元へ届けます。</p>
+                                </div>
+                                <div class="bg-sky-50/60 p-6 rounded-2xl border border-sky-100/50 hover:bg-sky-50 transition-colors">
+                                    <div class="flex justify-between items-start mb-2"><div class="flex items-center gap-3"><div class="text-2xl">📺</div><p class="text-sm font-bold text-stone-700">当日スクリーン投影</p></div><div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num">100</span><span class="text-sm text-stone-500 ml-1 font-serif">インチ</span></div></div>
+                                    <p class="text-xs text-stone-500 font-serif mt-2">転換時に大型ビジョンでPR映像を放映し、視線を独占します。</p>
+                                </div>
+                                <div class="bg-sky-50/60 p-6 rounded-2xl border border-sky-100/50 hover:bg-sky-50 transition-colors">
+                                    <div class="flex justify-between items-start mb-2"><div class="flex items-center gap-3"><div class="text-2xl">🌐</div><p class="text-sm font-bold text-stone-700">Web・SNSでの長期掲載</p></div></div>
+                                    <p class="text-xs text-stone-500 font-serif mt-2">イベント終了後も、アーカイブとして協賛企業様のロゴと想いを掲載し続けます。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="artists" class="py-32 reveal bg-white">
+            <div class="max-w-6xl mx-auto px-6 text-center">
+                <div class="mb-16">
+                    <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">出演アーティスト<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+                </div>
+                <div class="artist-grid-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left"></div>
+            </div>
+        </section>
+
+        <section id="program" class="py-32 bg-sky-50/40 reveal">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <div class="mb-16">
+                    <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">プログラム<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+                </div>
+                <div class="program-list-container space-y-4 relative text-left"></div>
+            </div>
+        </section>
+
+        <!-- 6. 新曲披露枠 -->
+        <section class="py-24 bg-white/40 reveal border-b border-sky-50">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="bg-white rounded-[2.5rem] p-8 md:p-14 shadow-[0_10px_40px_-15px_rgba(125,211,252,0.3)] border border-sky-100 text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-yellow-100/40 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
+                    
+                    <h3 class="text-2xl md:text-3xl serif-bold text-sky-900 mb-6 relative z-10">Rude-α 新曲披露の軌跡</h3>
+                    <p class="text-stone-600 font-serif text-sm leading-loose max-w-2xl mx-auto mb-10 relative z-10" style="word-break: keep-all; overflow-wrap: anywhere;">
+                        主催のRude-αは「うむいのわ」第<span class="old-mincho-num mx-0.5">1</span>回から第<span class="old-mincho-num mx-0.5">3</span>回までの全てで、<br class="hidden md:block"><span class="old-mincho-num mr-0.5">6</span>月<span class="old-mincho-num mx-0.5">23</span>日に合わせて平和への祈りを込めた新曲を制作し、<br class="hidden md:block">このイベントを披露の場としてきました。
+                    </p>
+                    
+                    <div class="bg-sky-50/50 rounded-2xl p-6 md:p-8 max-w-md mx-auto relative z-10">
+                        <ul class="text-left space-y-4 font-serif text-stone-700">
+                            <li class="flex justify-between items-center border-b border-sky-100 pb-3"><div class="flex items-baseline"><span class="old-mincho-num text-sky-600 text-xl mr-3">2022</span><span class="font-bold text-stone-600 text-sm">第<span class="old-mincho-num mx-0.5">1</span>回</span></div><span class="font-bold tracking-widest text-lg">「うむい」</span></li>
+                            <li class="flex justify-between items-center border-b border-sky-100 pb-3"><div class="flex items-baseline"><span class="old-mincho-num text-sky-600 text-xl mr-3">2023</span><span class="font-bold text-stone-600 text-sm">第<span class="old-mincho-num mx-0.5">2</span>回</span></div><span class="font-bold tracking-widest text-lg">「Borderless」</span></li>
+                            <li class="flex justify-between items-center border-b border-sky-100 pb-3"><div class="flex items-baseline"><span class="old-mincho-num text-sky-600 text-xl mr-3">2025</span><span class="font-bold text-stone-600 text-sm">第<span class="old-mincho-num mx-0.5">3</span>回</span></div><span class="font-bold tracking-widest text-lg">「名護まで歩こう」</span></li>
+                            <li class="flex justify-between items-center pt-2"><div class="flex items-baseline"><span class="old-mincho-num text-sky-700 text-xl mr-3">2026</span><span class="font-bold text-stone-800 text-sm">第<span class="old-mincho-num mx-0.5">4</span>回</span></div><span class="font-bold tracking-[0.3em] text-2xl animate-pulse text-sky-700">「？？？」</span></li>
+                        </ul>
+                    </div>
+                    
+                    <p class="mt-8 font-bold text-stone-800 tracking-widest relative z-10" style="word-break: keep-all;">今年の第<span class="old-mincho-num mx-0.5">4</span>回も新曲披露があるのか... 乞うご期待！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 協賛企業一覧 -->
+        <section id="companies" class="py-32 bg-stone-50/50 reveal">
+            <div class="max-w-6xl mx-auto px-6 text-center">
+                <div class="mb-16">
+                    <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">協賛企業一覧<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+                </div>
+                <div id="company-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left"></div>
+            </div>
+        </section>
+
+        <!-- 追加機能：うむいのわ応援隊になる（2カラム） -->
+        <section id="sns-generator" class="py-24 bg-white reveal">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="bg-gradient-to-b from-sky-50/80 to-white rounded-[3rem] p-8 md:p-12 shadow-[0_10px_40px_-15px_rgba(2,132,199,0.15)] border border-sky-100/50">
+                    <h2 class="text-2xl md:text-3xl serif-bold text-stone-800 mb-10 tracking-widest text-center">うむいのわ応援隊になる</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                        <!-- 左側：画像ジェネレーター -->
+                        <div class="bg-white p-8 md:p-10 rounded-[2rem] shadow-sm border border-stone-100 flex flex-col justify-between relative overflow-hidden group min-h-[400px]">
+                            <div class="absolute top-0 right-0 w-40 h-40 bg-sky-100/60 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 transition-transform duration-700 group-hover:scale-150"></div>
+                            <div class="relative z-10 w-full text-center">
+                                <p class="text-xs font-bold text-sky-600 mb-3 tracking-widest uppercase font-sans">SNS Share</p>
+                                <p class="text-stone-500 font-serif text-sm leading-relaxed mb-6">お名前を入力して、SNSでシェアできる<br>オリジナル応援証明書を作成しましょう。</p>
+                            </div>
+                            <div class="relative z-10 w-full text-center mt-auto">
+                                <input type="text" id="share-name" placeholder="お名前 または 企業名" maxlength="15" class="w-full max-w-[260px] bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-center text-base focus:outline-none focus:border-sky-400 mb-4 font-serif mx-auto block transition-colors">
+                                <button onclick="generateShareImage()" class="w-full max-w-[260px] bg-sky-600 hover:bg-sky-700 text-white px-6 py-3.5 rounded-full text-sm serif-bold transition-all shadow-md mx-auto block">
+                                    応援画像を作成する ✨
+                                </button>
+                            </div>
+                            <div id="share-result-area" class="hidden absolute inset-0 bg-white/95 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4 animate-fadeIn rounded-[2rem]">
+                                <button onclick="document.getElementById('share-result-area').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-stone-100 rounded-full text-stone-500 hover:bg-stone-200 transition-colors">✕</button>
+                                <p class="text-[10px] text-sky-600 font-bold mb-3 tracking-widest">＼ 完成しました！ ／</p>
+                                <div class="relative w-full max-w-[200px] aspect-square mx-auto rounded-xl overflow-hidden shadow-xl border-4 border-white mb-5">
+                                    <canvas id="share-canvas" width="1080" height="1080" class="hidden"></canvas>
+                                    <img id="share-preview" src="" alt="応援証明書" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex flex-col w-full max-w-[200px] gap-2">
+                                    <a id="download-btn" href="#" download="umuinowa_supporter.png" class="w-full bg-stone-800 hover:bg-stone-900 text-white px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm"><span>📥</span> 画像を保存</a>
+                                    <a id="x-share-btn" href="#" target="_blank" class="w-full bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm"><span>𝕏</span> Xでポスト</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右側：応援メッセージ入力フォーム -->
+                        <div class="bg-white p-8 md:p-10 rounded-[2rem] shadow-sm border border-stone-100 flex flex-col justify-between relative overflow-hidden group min-h-[400px]">
+                             <div class="absolute bottom-0 left-0 w-40 h-40 bg-yellow-100/50 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 transition-transform duration-700 group-hover:scale-150"></div>
+                             <div class="relative z-10 w-full text-center">
+                                <p class="text-xs font-bold text-yellow-600 mb-3 tracking-widest uppercase font-sans">Send Message</p>
+                                <p class="text-stone-500 font-serif text-sm leading-relaxed mb-6">「うむいのわ」や平和への想いを<br>メッセージとしてお届けください。</p>
+                             </div>
+                             <div class="relative z-10 w-full mt-auto">
+                                <div id="support-form-area" class="space-y-3 max-w-[260px] mx-auto w-full">
+                                    <div style="opacity: 0; position: absolute; top: 0; left: 0; height: 0; width: 0; z-index: -1;"><input type="text" id="support-website-hp" tabindex="-1" autocomplete="off"></div>
+                                    <div><input type="text" id="support-name" placeholder="お名前 (ニックネーム可)" maxlength="20" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-yellow-400 font-serif transition-colors text-center"></div>
+                                    <div><textarea id="support-msg" rows="2" placeholder="未来へ繋ぐ光となりますように..." maxlength="100" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-yellow-400 font-serif resize-none transition-colors text-center"></textarea></div>
+                                    <button onclick="submitSupportMessage()" class="w-full bg-stone-800 hover:bg-stone-900 text-white px-6 py-3.5 rounded-full text-sm serif-bold transition-all shadow-md mt-2 flex items-center justify-center gap-2 mx-auto">
+                                        想いを送る <span id="support-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                    </button>
+                                </div>
+                                <div id="support-success-area" class="hidden absolute inset-0 bg-white/95 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4 animate-fadeIn rounded-[2rem] text-center">
+                                    <div class="text-3xl mb-4">✨</div>
+                                    <p class="text-stone-700 font-serif font-bold text-lg mb-2">メッセージを<br>受け取りました！</p>
+                                    <p class="text-xs text-stone-500 font-serif leading-relaxed">温かい想いをありがとうございます。<br>下のテロップに表示されます。</p>
+                                    <button onclick="resetSupportForm()" class="mt-6 text-xs text-sky-600 hover:text-sky-800 font-bold tracking-widest border-b border-sky-200 hover:border-sky-600 pb-1 transition-colors">もう一度送る</button>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div> <!-- ホーム画面終了 -->
+
+    <!-- 画面: 個別ページ群 -->
+    <div id="view-sponsorship-page" class="page-view pt-32 pb-24 bg-white">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-16"><h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">協賛のお願い<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2></div>
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <div class="plan-card plan-btn-50000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(50000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Entry</p><span><span class="text-2xl old-mincho-num text-stone-700">5</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                <div class="plan-card plan-btn-100000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(100000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Standard</p><span><span class="text-2xl old-mincho-num text-stone-700">10</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                <div class="plan-card plan-btn-200000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(200000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Priority</p><span><span class="text-2xl old-mincho-num text-stone-700">20</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                <div class="plan-card plan-btn-300000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(300000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Special</p><span><span class="text-2xl old-mincho-num text-stone-700">30</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+                <div class="plan-card plan-btn-500000 px-4 py-3 md:px-6 md:py-4 text-center cursor-pointer rounded-2xl transition-all w-[calc(50%-8px)] md:w-auto min-w-[100px]" onclick="showTier(500000)"><p class="text-[10px] text-sky-500 font-bold uppercase mb-1">Partner</p><span><span class="text-2xl old-mincho-num text-stone-700">50</span><span class="text-sm ml-0.5 serif-bold text-stone-800">万</span></span></div>
+            </div>
+            <div class="tier-content-container p-8 md:p-12 rounded-[2rem] bg-sky-50/30 border border-sky-100 min-h-[350px] transition-all duration-300 text-left"></div>
+        </div>
+    </div>
+
+    <!-- 画面: イベント実績 (個別ページ用) -->
+    <div id="view-facts-page" class="page-view pt-32 pb-24 bg-stone-50/50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="bg-white rounded-[3rem] p-8 md:p-14 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.15)] border border-sky-100 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-sky-50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                <div class="text-center mb-14 relative z-10">
+                    <p class="text-sky-600 font-serif tracking-[0.4em] text-xs mb-3 uppercase">Facts & Reach</p>
+                    <h2 class="text-2xl md:text-3xl serif-bold text-stone-800 tracking-widest mb-4">イベント実績と協賛メリット</h2>
+                    <p class="text-stone-500 font-serif text-sm">これまでの確かな実績が、御社のブランド価値を広げます。</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 relative z-10">
+                    <div class="space-y-6">
+                        <h4 class="text-lg font-bold text-stone-700 tracking-widest border-b border-stone-200 pb-3">FACTS <span class="text-sm font-normal text-stone-400 ml-2">これまでの軌跡</span></h4>
+                        <div class="space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-stone-50 p-5 rounded-2xl border border-stone-100 gap-4 sm:gap-0 hover:bg-stone-100 transition-colors">
+                                <div class="flex items-center gap-4"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm text-sky-500">👥</div><span class="text-sm font-bold text-stone-600">過去3回 累計動員数</span></div>
+                                <div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num tracking-wide">5,000</span><span class="text-sm text-stone-500 ml-1 font-serif">人</span></div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-stone-50 p-5 rounded-2xl border border-stone-100 gap-4 sm:gap-0 hover:bg-stone-100 transition-colors">
+                                <div class="flex items-center gap-4"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm text-yellow-500">📱</div><span class="text-sm font-bold text-stone-600">SNS総リーチ数</span></div>
+                                <div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num tracking-wide">30</span><span class="text-sm text-stone-500 ml-1 font-serif">万回</span></div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-stone-50 p-5 rounded-2xl border border-stone-100 gap-4 sm:gap-0 hover:bg-stone-100 transition-colors">
+                                <div class="flex items-center gap-4"><div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm text-stone-500">🎯</div><span class="text-sm font-bold text-stone-600">主なターゲット層</span></div>
+                                <div class="text-right text-2xl font-bold text-sky-700"><span class="old-mincho-num">10</span><span class="text-sm text-stone-500 mx-1 font-serif">代〜</span><span class="old-mincho-num">40</span><span class="text-sm text-stone-500 ml-1 font-serif">代</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <h4 class="text-lg font-bold text-stone-700 tracking-widest border-b border-stone-200 pb-3">REACH <span class="text-sm font-normal text-stone-400 ml-2">想定広告効果</span></h4>
+                        <div class="space-y-4">
+                            <div class="bg-sky-50/60 p-6 rounded-2xl border border-sky-100/50 hover:bg-sky-50 transition-colors">
+                                <div class="flex justify-between items-start mb-2"><div class="flex items-center gap-3"><div class="text-2xl">📖</div><p class="text-sm font-bold text-stone-700">パンフレット配布数</p></div><div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num tracking-wide">2,000</span><span class="text-sm text-stone-500 ml-1 font-serif">部</span></div></div>
+                                <p class="text-xs text-stone-500 font-serif mt-2">当日来場者へ直接手渡しで配布し、確実に手元へ届けます。</p>
+                            </div>
+                            <div class="bg-sky-50/60 p-6 rounded-2xl border border-sky-100/50 hover:bg-sky-50 transition-colors">
+                                <div class="flex justify-between items-start mb-2"><div class="flex items-center gap-3"><div class="text-2xl">📺</div><p class="text-sm font-bold text-stone-700">当日スクリーン投影</p></div><div class="text-right text-3xl font-bold text-sky-700"><span class="old-mincho-num">100</span><span class="text-sm text-stone-500 ml-1 font-serif">インチ</span></div></div>
+                                <p class="text-xs text-stone-500 font-serif mt-2">転換時に大型ビジョンでPR映像を放映し、視線を独占します。</p>
+                            </div>
+                            <div class="bg-sky-50/60 p-6 rounded-2xl border border-sky-100/50 hover:bg-sky-50 transition-colors">
+                                <div class="flex justify-between items-start mb-2"><div class="flex items-center gap-3"><div class="text-2xl">🌐</div><p class="text-sm font-bold text-stone-700">Web・SNSでの長期掲載</p></div></div>
+                                <p class="text-xs text-stone-500 font-serif mt-2">イベント終了後も、アーカイブとして協賛企業様のロゴと想いを掲載し続けます。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 画面: アーティスト (個別ページ用) -->
+    <div id="view-artists-page" class="page-view pt-32 pb-24 bg-white">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <div class="mb-16">
+                <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">出演アーティスト<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+            </div>
+            <div class="artist-grid-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left"></div>
+        </div>
+    </div>
+
+    <!-- 画面: プログラム (個別ページ用) -->
+    <div id="view-program-page" class="page-view pt-32 pb-24 bg-sky-50/40">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="mb-16">
+                <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">プログラム<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+            </div>
+            <div class="program-list-container space-y-4 relative text-left"></div>
+        </div>
+    </div>
+
+
+    <!-- 画面: アーティスト詳細 -->
+    <div id="view-artist-detail" class="page-view pt-32 pb-24">
+        <div class="max-w-5xl mx-auto px-6 text-left">
+            <button onclick="navigateTo('home', 'artists')" class="mt-8 mb-8 flex items-center text-sky-600 hover:text-sky-800 text-sm font-serif transition-colors">← ホームへ戻る</button>
+            <div id="artist-detail-content" class="bg-white/90 rounded-[2rem] border border-white shadow-lg overflow-hidden"></div>
+        </div>
+    </div>
+
+    <!-- 画面: 過去の記録 (トップ一覧) -->
+    <div id="view-history-index" class="page-view pt-32 pb-24">
+        <div class="max-w-5xl mx-auto px-6 text-center">
+            <div class="mb-16">
+                <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">過去の記録<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-stone-300"></span></h2>
+                <p class="text-sm text-stone-500 mt-8 font-serif leading-relaxed">これまでに紡いできた、想いの軌跡をご覧ください。</p>
+            </div>
+            
+            <ul class="flex flex-col md:flex-row gap-8 md:gap-16 justify-center items-center">
+                <li>
+                    <a href="#" onclick="navigateTo('history-detail', null, '1'); return false;" class="group flex flex-col items-center text-stone-400 hover:text-sky-700 transition-colors duration-300">
+                        <span class="old-mincho-num text-sm tracking-[0.2em] mb-1 group-hover:text-sky-500 transition-colors">2022</span>
+                        <span class="text-2xl md:text-3xl font-serif relative py-1">第<span class="old-mincho-num mx-0.5">1</span>回<span class="absolute bottom-0 left-0 w-0 h-0.5 bg-sky-600 transition-all duration-500 group-hover:w-full"></span></span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigateTo('history-detail', null, '2'); return false;" class="group flex flex-col items-center text-stone-400 hover:text-sky-700 transition-colors duration-300">
+                        <span class="old-mincho-num text-sm tracking-[0.2em] mb-1 group-hover:text-sky-500 transition-colors">2023</span>
+                        <span class="text-2xl md:text-3xl font-serif relative py-1">第<span class="old-mincho-num mx-0.5">2</span>回<span class="absolute bottom-0 left-0 w-0 h-0.5 bg-sky-600 transition-all duration-500 group-hover:w-full"></span></span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigateTo('history-detail', null, '3'); return false;" class="group flex flex-col items-center text-stone-400 hover:text-sky-700 transition-colors duration-300">
+                        <span class="old-mincho-num text-sm tracking-[0.2em] mb-1 group-hover:text-sky-500 transition-colors">2025</span>
+                        <span class="text-2xl md:text-3xl font-serif relative py-1">第<span class="old-mincho-num mx-0.5">3</span>回<span class="absolute bottom-0 left-0 w-0 h-0.5 bg-sky-600 transition-all duration-500 group-hover:w-full"></span></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 画面: 過去の記録 (各回の詳細) -->
+    <div id="view-history-detail" class="page-view pt-32 pb-24">
+        <div class="max-w-6xl mx-auto px-6 text-left">
+            <button onclick="navigateTo('history-index')" class="mt-8 mb-8 flex items-center text-sky-600 hover:text-sky-800 text-sm font-serif transition-colors">← 過去の記録一覧へ戻る</button>
+            <div id="history-detail-content" class="space-y-16"></div>
+        </div>
+    </div>
+
+    <!-- 画面: 協賛メニュー詳細 -->
+    <div id="view-sponsorship-detail" class="page-view pt-32 pb-24">
+        <div class="max-w-5xl mx-auto px-6 text-left">
+            <button onclick="navigateTo('sponsorship-page')" class="mt-8 mb-8 flex items-center text-sky-600 hover:text-sky-800 text-sm font-serif transition-colors">← 協賛のご案内へ戻る</button>
+            <div class="text-center mb-16">
+                <h2 class="text-4xl serif-bold tracking-[0.2em] text-stone-800 mb-4">協賛メニュー詳細</h2>
+                <p class="text-stone-500 font-serif italic text-sm">各プランの特典内容を詳しくご説明いたします。</p>
+            </div>
+            <div id="menu-detail-list" class="space-y-12"></div>
+        </div>
+    </div>
+
+    <!-- 画面: ショップ -->
+    <div id="view-shop" class="page-view pt-32 pb-24">
+        <section class="reveal max-w-5xl mx-auto px-6 text-center">
+            <div class="mb-16">
+                <h2 class="text-3xl serif-bold tracking-[0.3em] text-stone-800 relative inline-block">公式ショップ<span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-sky-300"></span></h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+                <div class="p-8 bg-white rounded-2xl border border-stone-100 shadow-sm transition-all hover:border-sky-100"><div class="w-full aspect-square bg-sky-50 rounded-xl mb-6 flex items-center justify-center text-4xl">👕</div><p class="serif-bold mb-2 text-stone-700"><span class="old-mincho-num">2026</span>うむいTシャツ</p><p class="text-sm font-bold text-stone-500"><span class="old-mincho-num mr-1">¥3,500</span></p></div>
+                <div class="p-8 bg-white rounded-2xl border border-stone-100 shadow-sm transition-all hover:border-yellow-100"><div class="w-full aspect-square bg-yellow-50 rounded-xl mb-6 flex items-center justify-center text-4xl">🧣</div><p class="serif-bold mb-2 text-stone-700">ロゴタオル</p><p class="text-sm font-bold text-stone-500"><span class="old-mincho-num mr-1">¥2,000</span></p></div>
+                <div class="p-8 bg-white rounded-2xl border border-stone-100 shadow-sm transition-all hover:border-stone-200"><div class="w-full aspect-square bg-stone-50 rounded-xl mb-6 flex items-center justify-center text-4xl">🖼️</div><p class="serif-bold mb-2 text-stone-700">限定ポスター</p><p class="text-sm font-bold text-stone-500"><span class="old-mincho-num mr-1">¥500</span></p></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 画面: お支払い・お申し込みフォーム -->
+    <div id="view-checkout" class="page-view pt-32 pb-24">
+        <div class="max-w-3xl mx-auto px-6">
+            <button onclick="navigateTo('sponsorship-page')" class="mt-5 mb-8 flex items-center text-sky-600 hover:text-sky-800 text-sm font-serif transition-colors">← プラン選択へ戻る</button>
+
+            <div class="bg-white/90 backdrop-blur-md rounded-[2rem] border border-white shadow-xl overflow-hidden p-8 md:p-12 relative">
+                <div id="checkout-form-area">
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl serif-bold tracking-[0.2em] text-stone-800 mb-4">協賛のお申し込み</h2>
+                        <p class="text-stone-500 font-serif text-sm">温かいご支援に心より感謝申し上げます。</p>
+                    </div>
+
+                    <div class="bg-sky-50 border border-sky-100 rounded-xl p-6 mb-10">
+                        <p class="text-xs text-sky-600 font-bold mb-2 uppercase tracking-widest">選択中のプラン</p>
+                        <div class="flex justify-between items-end">
+                            <h3 id="checkout-plan-name" class="text-xl serif-bold text-sky-900">プラン名</h3>
+                            <span id="checkout-plan-price" class="text-3xl text-sky-700 old-mincho-num tracking-wider mt-1">¥0</span>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-sky-200/50">
+                            <p class="text-sm font-bold text-stone-700 mb-1">お支払い方法：銀行振込</p>
+                            <p class="text-xs text-stone-500">※振込先口座はお申し込み完了後にメールにてご案内いたします。</p>
+                        </div>
+                    </div>
+
+                    <form id="sponsorForm" class="space-y-6" onsubmit="event.preventDefault(); confirmOrder();">
+                        <!-- ハニーポット（企業協賛用） -->
+                        <div style="opacity: 0; position: absolute; top: 0; left: 0; height: 0; width: 0; z-index: -1;">
+                            <input type="text" id="sponsor-website-hp" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-stone-700 mb-2">企業名 <span class="text-red-500 text-xs ml-1">*必須</span></label>
+                            <input type="text" id="form-company" required class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-stone-700 mb-2">メールアドレス <span class="text-red-500 text-xs ml-1">*必須</span></label>
+                            <input type="email" id="form-email" required class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-stone-700 mb-2">企業PR文 <span class="text-stone-400 text-xs ml-1 font-normal">(200文字程度)</span></label>
+                            <textarea id="form-pr" rows="4" maxlength="250" class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors" placeholder="パンフレットやSNS等で紹介させていただくPR文をご記入ください。"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-bold text-stone-700 mb-2">「うむいのわ」や「平和」への一言メッセージ <span class="text-stone-400 text-xs ml-1 font-normal">(任意)</span></label>
+                            <textarea id="form-sponsor-message" rows="3" maxlength="300" class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors" placeholder="皆様の温かい想いをお聞かせください。"></textarea>
+                        </div>
+                        
+                        <div id="dynamic-fields" class="space-y-6"></div>
+
+                        <div class="bg-stone-50 p-6 rounded-xl border border-stone-200">
+                            <label class="flex items-center cursor-pointer mb-4">
+                                <input type="checkbox" id="form-need-receipt" class="w-5 h-5 text-sky-500 rounded border-stone-300 focus:ring-sky-500" onchange="toggleReceiptFields()">
+                                <span class="ml-3 text-sm font-bold text-stone-700">領収書が必要</span>
+                            </label>
+                            <div id="receipt-fields" class="hidden space-y-4 pl-8 border-l-2 border-stone-200 ml-2 mt-4 transition-all">
+                                <div>
+                                    <label class="block text-xs font-bold text-stone-600 mb-1">領収書の宛名 <span class="text-stone-400 font-normal">(企業名と異なる場合)</span></label>
+                                    <input type="text" id="form-receipt-name" class="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-stone-600 mb-1">領収書 送付先住所</label>
+                                    <input type="text" id="form-receipt-address" placeholder="〒" class="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-400">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 text-center">
+                            <button type="submit" class="bg-stone-800 hover:bg-stone-900 text-white px-12 py-4 rounded-full text-sm serif-bold transition-all shadow-lg hover:shadow-stone-400/50">
+                                内容を確認する
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="checkout-confirm-area" class="hidden">
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl serif-bold tracking-[0.2em] text-stone-800 mb-4">入力内容の確認</h2>
+                        <p class="text-stone-500 font-serif text-sm">以下の内容で送信します。よろしいですか？</p>
+                    </div>
+
+                    <div class="space-y-4 text-sm bg-stone-50 p-8 rounded-2xl border border-stone-100">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3"><span class="font-bold text-stone-500">お申し込みプラン</span><span class="sm:col-span-2 text-stone-800 font-bold" id="confirm-plan"></span></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3"><span class="font-bold text-stone-500">企業名</span><span class="sm:col-span-2 text-stone-800" id="confirm-company"></span></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3"><span class="font-bold text-stone-500">メールアドレス</span><span class="sm:col-span-2 text-stone-800" id="confirm-email"></span></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3"><span class="font-bold text-stone-500">企業PR文</span><span class="sm:col-span-2 text-stone-800 whitespace-pre-wrap" id="confirm-pr"></span></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3"><span class="font-bold text-stone-500">一言メッセージ</span><span class="sm:col-span-2 text-stone-800 whitespace-pre-wrap" id="confirm-sponsor-message"></span></div>
+                        <div id="confirm-dynamic-fields" class="space-y-3"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 pt-2"><span class="font-bold text-stone-500">領収書</span><div class="sm:col-span-2 text-stone-800" id="confirm-receipt"></div></div>
+                    </div>
+
+                    <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+                        <button onclick="backToForm()" class="bg-white border border-stone-300 hover:bg-stone-50 text-stone-600 px-10 py-4 rounded-full text-sm serif-bold transition-all">修正する</button>
+                        <button onclick="submitOrder()" class="bg-sky-600 hover:bg-sky-700 text-white px-12 py-4 rounded-full text-sm serif-bold transition-all shadow-lg hover:shadow-sky-200">送信する</button>
+                    </div>
+                </div>
+
+                <div id="checkout-success-area" class="hidden text-center py-10">
+                    <div class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">✓</div>
+                    <h2 class="text-3xl serif-bold text-stone-800 mb-4">送信が完了しました</h2>
+                    <p class="text-red-600 font-bold text-lg md:text-xl tracking-wide mb-6">まだ協賛受付は完了しておりません。入金完了をもって協賛受付完了となります。</p>
+                    <div class="text-stone-700 font-serif leading-loose text-sm mb-8 text-left inline-block bg-white p-8 rounded-2xl border border-stone-100 shadow-sm max-w-2xl">
+                        <p class="mb-6 border-b border-stone-100 pb-6">
+                            ご入力いただいたメールアドレス宛に、お申し込み内容と今後のご案内を自動送信いたしました。<br><br>
+                            この度は、「うむいのわ」の想いに深くご賛同いただき、心より感謝申し上げます。<br>
+                            皆様からお預かりした協賛金は、次世代を担う子供たちへ希望の光を繋ぐ本プロジェクトのために、大切に活用させていただきます。<br>
+                            今後とも末永いご支援とご愛顧を賜りますよう、何卒よろしくお願い申し上げます。
+                        </p>
+                        <span class="font-bold text-sky-800 text-base">【今後の流れ】</span><br>
+                        <ol id="success-flow-list" class="list-decimal pl-5 mt-3 space-y-3 text-stone-600"></ol>
+                    </div>
+                    <div><button onclick="navigateTo('home')" class="bg-stone-800 text-white px-10 py-3 rounded-full text-sm hover:bg-stone-700 transition-all">ホームへ戻る</button></div>
+                </div>
+                
+                <div id="checkout-loading" class="hidden absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
+                    <div class="w-12 h-12 border-4 border-sky-200 border-t-sky-600 rounded-full animate-spin mb-4"></div>
+                    <p class="text-stone-600 font-serif font-bold tracking-widest text-sm">送信中<span class="loading-dots"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="ticker-container z-40 shadow-sm"><div class="ticker-track" id="ticker-track"></div></div>
+<footer class="py-16 bg-white text-center border-t border-stone-50"><div class="text-[10px] tracking-[0.2em] text-stone-400 font-serif uppercase">うむいのわ実行委員会</div></footer>
+
+<script>
+    /* 3D背景 */
+    let scene, camera, renderer, panels = [];
+    let mouseX = 0, mouseY = 0;
+    function initThree() {
+        const canvas = document.getElementById('hero-canvas'); if(!canvas) return;
+        scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000); camera.position.z = 5;
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const geometry = new THREE.PlaneGeometry(3.5, 2.0); const colors = [0x7dd3fc, 0xfde047, 0xe0f2fe, 0xffffff];
+        for (let i = 0; i < 15; i++) {
+            const material = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.12, side: THREE.DoubleSide });
+            const panel = new THREE.Mesh(geometry, material); panel.position.set((Math.random()-0.5)*18, (Math.random()-0.5)*12, (Math.random()-0.5)*10); panel.userData = { sx: (Math.random()-0.5)*0.003, sy: (Math.random()-0.5)*0.003, rs: (Math.random()-0.5)*0.0015 }; scene.add(panel); panels.push(panel);
+        }
+        animateThree();
+    }
+    function animateThree() { requestAnimationFrame(animateThree); camera.position.x += (mouseX * 0.4 - camera.position.x) * 0.05; camera.position.y += (mouseY * 0.4 - camera.position.y) * 0.05; camera.lookAt(scene.position); panels.forEach(p => { p.position.x += p.userData.sx; p.position.y += p.userData.sy; p.rotation.y += p.userData.rs; if (Math.abs(p.position.x) > 10) p.userData.sx *= -1; if (Math.abs(p.position.y) > 8) p.userData.sy *= -1; }); renderer.render(scene, camera); }
+    window.addEventListener('mousemove', (e) => { mouseX = (e.clientX / window.innerWidth) * 2 - 1; mouseY = -(e.clientY / window.innerHeight) * 2 + 1; });
+
+    /* =================================================================
+       ★★ データ定義（YouTubeライブ対応・Google Drive画像表示強化版） ★★
+       ================================================================= */
+    // Google DriveのURLを自動で「表示できる形式」に変換する魔法の関数
+    function getSafeImageUrl(url) {
+        if (!url || url.includes("ここに")) return "";
+        if (url.includes("drive.google.com")) {
+            const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                // サムネイルAPIを使うとセキュリティ制限を回避して画像を表示できます
+                return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+            }
+        }
+        return url;
+    }
+
+    // YouTubeのURLから動画のIDを確実に抜き出す魔法の関数
+    function getYoutubeId(url) {
+        if (!url || url.includes("ここに")) return "";
+        const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|.*[?&]live\/)|youtu\.be\/|youtube\.com\/live\/)([^"&?\/\s]{11})/i;
+        const match = url.match(regExp);
+        return (match && match[1].length === 11) ? match[1] : "";
+    }
+
+    /* 1. 過去の記録データ */
+    const historyData = {
+        '1': { 
+            year: "2022", title: "第1回 うむいのわ", desc: "「僕たちが、想いを繋ぐ。」その決意とともに産声を上げた第1回。慰霊の日に合わせ、Rude-αが平和への祈りを込めた新曲『うむい』を初披露し、会場は感動に包まれました。", 
+            poster: "ここに第1回ポスターの直リンクURL", 
+            youtubeUrl: "https://www.youtube.com/live/b42Ax5DN4Ck?si=XmhUM69c8hx5i4gm",
+            artists: ["rude-alpha", "horookies", "ishimine-naka", "sakuma", "todoroki", "gomess", "shimabukuro", "ozworld"], 
+            photos: ["ここに第1回会場写真1の直リンクURL"]
+        },
+        '2': { 
+            year: "2023", title: "第2回 うむいのわ", desc: "想いの輪（わ）が確実に広がりを見せた第2回。世代を超えたアーティストが集い、Rude-αは国境や壁を越える願いを込めた新曲『Borderless』を高らかに歌い上げました。", 
+            poster: "ここに第2回ポスターの直リンクURL", 
+            youtubeUrl: "https://www.youtube.com/live/g4DmyUhsiAo?si=s6vUiwpR7pHC_287",
+            artists: ["rude-alpha", "kanae", "todoroki", "aimamire", "fukumoto", "aqua"], 
+            photos: []
+        },
+        '3': { 
+            year: "2025", title: "第3回 うむいのわ", desc: "先人たちへの感謝と、未来への約束。Rude-αは自身の歩みと沖縄の景色を重ね合わせた新曲『名護まで歩こう』を披露。特別なゲストも迎え、忘れられない一日となりました。", 
+            poster: "https://drive.google.com/uc?export=view&id=1J1-o9TEtChynmIWqlXWFdLcBEURfjX8H", 
+            youtubeUrl: "",
+            artists: ["rude-alpha", "maekawa", "koja", "nakasone", "todoroki"], 
+            photos: []
+        }
+    };
+
+    const snsIcons = {
+        instagram: { svg: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>`, style: "text-pink-600 hover:bg-pink-50" },
+        x: { svg: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`, style: "text-slate-800 hover:bg-slate-100" },
+        youtube: { svg: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122-2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`, style: "text-red-600 hover:bg-red-50" }
+    };
+
+    /* 2. 出演アーティストデータ */
+    const artistsData = {
+        'rude-alpha': { name: "Rude-α", color: "sky", img: "https://lh3.googleusercontent.com/u/0/d/1YGMM_gnpZVQuXhXxxLz1ByqozyYCRL7N", shortDesc: "沖縄市出身。主催者として次世代へ「想い（うむい）」を繋ぐ。", fullDesc: "沖縄県沖縄市（コザ）で生まれ育ち、ストリートから音楽の道を切り拓いたアーティスト。自身の原点である沖縄への深い愛と、過去の歴史へのリスペクトを常に胸に抱く。戦後、様々な文化が混ざり合いながらもたくましく発展してきたコザの街のエネルギーを体現するかのように、力強く真っ直ぐなメッセージを発信し続ける。<br><br>平和への想いを次世代に繋ぐため、「うむいのわ」では初回からリーダーとしてプロジェクトを牽引。毎年慰霊の日に合わせて平和と命の尊さを歌った新曲を発表し続けている。", icon: "🎤", sns: { instagram: "https://instagram.com/5th.element.rude", x: "https://x.com/5shRude", youtube: "https://youtube.com/c/RudeAlpha" }, video: "https://assets.mixkit.co/videos/preview/mixkit-microphone-in-front-of-the-public-at-a-concert-13768-large.mp4" },
+        'anly': { name: "Anly", color: "sky", img: "https://lh3.googleusercontent.com/u/0/d/16S6t4Z7IUYBdk3sSXVLrskr9C7sxClzR", shortDesc: "伊江島出身。ループペダルを駆使した独自のライブスタイル。", fullDesc: "沖縄県伊江島出身のシンガーソングライター。ギターの弾き語りからループペダルを用いた重厚なサウンド構築まで、圧倒的な歌唱力と表現力で国内外から高い評価を得ている。", icon: "🎸", sns: { instagram: "https://instagram.com/anly_singer", x: "https://x.com/Anly_singer", youtube: "https://youtube.com/c/AnlySMEJ" } },
+        'edushi': { name: "いーどぅし", color: "yellow", img: "https://lh3.googleusercontent.com/u/0/d/1ROM5vuFuvXcS_erwHTwGjh9LflgipOKL", shortDesc: "伝統の三線と美しいハーモニーを武器に活動する女性デュオ。", fullDesc: "沖縄出身の女性デュオ。三線とギター、そして美しいハーモニーで沖縄民謡からポップスまでを独自のスタイルで奏でる。沖縄の風と心を音楽に乗せて届ける。", icon: "🌺", sns: { instagram: "https://instagram.com/i_dushi", x: "https://x.com/i_dushi", youtube: "https://youtube.com/channel/UC_" }, video: "https://assets.mixkit.co/videos/preview/mixkit-playing-an-acoustic-guitar-close-up-14110-large.mp4" },
+        'todoroki': { name: "轟-TODOROKI-", color: "stone", img: "https://lh3.googleusercontent.com/u/0/d/1-NAAAhtLS6ear2nwez3tkwBk7IDBUx01", shortDesc: "地元沖縄市出身の中学校の同級生4人組。力強いビートのパフォーマンスを奏でる。", fullDesc: "地元沖縄市出身の中学校の同級生4人で結成されたパフォーマンスユニット。幼い頃から同じ景色を見て育ち、基地の街でもあるコザの複雑な歴史的背景を肌で感じてきた。<br><br>彼らが打ち鳴らす和太鼓と現代のドラムセットが融合したビートには、先人たちが幾多の苦難を乗り越えてきた生命力と、平和への力強い祈りが込められている。魂を揺さぶるパフォーマンスで、観る者に圧倒的なエネルギーを与え、若い世代へ熱いエールを送る。", icon: "🥁", sns: { instagram: "https://instagram.com/todoroki_okinawa" } },
+        'brass-band': { name: "沖縄東中学校吹奏楽部", color: "stone", img: "https://lh3.googleusercontent.com/u/0/d/1osC9_jJVQpA6A5ZbN1vHhhhC-onaQbwy", shortDesc: "地元沖縄市の期待を背負う、フレッシュで力強い演奏。", fullDesc: "地元・沖縄市立沖縄東中学校の吹奏楽部。若さ溢れる熱のこもった演奏で、イベントの幕開けを華やかに飾り、未来への音を繋ぐ。", icon: "🎺" },
+        'shimabukuro': { name: "BEGIN 島袋優", color: "yellow", isGuest: true, img: "https://lh3.googleusercontent.com/u/0/d/1x4T4Xqo-AsNmbfnvjSZXy-_P8Ju_aC29", shortDesc: "沖縄音楽界のレジェンド。国民性豊かなギタリスト。", fullDesc: "石垣島出身。国民的バンド『BEGIN』のギタリスト。数々の名曲を生み出してきたレジェンド。本イベントの想いに賛同し、特別ゲストとして出演する。", icon: "👴", sns: { instagram: "https://instagram.com/masaru_shimabukuro" } },
+        
+        /* 過去の出演アーティスト */
+        'horookies': { name: "HoRookies", color: "sky", img: "ここに直リンクURL", shortDesc: "全員ボーカルの3人組バンド", fullDesc: "第1回出演アーティスト", icon: "🎸" },
+        'ishimine-naka': { name: "石嶺 愛莉＆名嘉 太一郎", color: "yellow", img: "ここに直リンクURL", shortDesc: "三線ボーカルと鍵盤の響き", fullDesc: "第1回出演アーティスト", icon: "🎤" },
+        'sakuma': { name: "佐久間 龍星", color: "stone", img: "ここに直リンクURL", shortDesc: "沖縄出身SSW", fullDesc: "第1回出演アーティスト", icon: "🎤" },
+        'gomess': { name: "GOMESS", color: "sky", img: "ここに直リンクURL", shortDesc: "孤高のポエトリーラッパー", fullDesc: "第1回出演アーティスト", icon: "🎤" },
+        'ozworld': { name: "OZworld", color: "stone", img: "ここに直リンクURL", shortDesc: "琉球の魂をラップに込める", fullDesc: "第1回出演アーティスト", icon: "🎤" },
+        'kanae': { name: "奏絵（いーどぅし）", color: "yellow", img: "ここに直リンクURL", shortDesc: "実力派三線シンガー", fullDesc: "第2回出演アーティスト", icon: "🌺" },
+        'aimamire': { name: "あいまみれ", color: "sky", img: "ここに直リンクURL", shortDesc: "実力派4人組グループ", fullDesc: "第2回出演アーティスト", icon: "🎸" },
+        'fukumoto': { name: "Fukumoto Nao×Kannon Price", color: "stone", img: "ここに直リンクURL", shortDesc: "洗練されたサウンド", fullDesc: "第2回出演アーティスト", icon: "🎤" },
+        'aqua': { name: "Aqua", color: "sky", img: "ここに直リンクURL", shortDesc: "ジャンルレスな注目バンド", fullDesc: "第2回出演アーティスト", icon: "🎤" },
+        'maekawa': { name: "前川 真悟（かりゆし58）", color: "yellow", img: "ここに直リンクURL", shortDesc: "愛と平和を歌う魂", fullDesc: "第3回出演アーティスト", icon: "🎸" },
+        'koja': { name: "古謝 美佐子", color: "stone", img: "ここに直リンクURL", shortDesc: "島唄の歌姫", fullDesc: "第3回出演アーティスト", icon: "🌺" },
+        'nakasone': { name: "仲宗根 創", color: "sky", img: "ここに直リンクURL", shortDesc: "民謡の伝統と革新", fullDesc: "第3回出演アーティスト", icon: "🎤" }
+    };
+
+    const mainArtists = ['rude-alpha', 'anly', 'edushi', 'todoroki', 'brass-band', 'shimabukuro']; 
+
+    const schedule = [
+        { time: "15:00", label: "開場" }, { time: "15:00", label: "開演待ち / 過去映像上映", dur: 60, type: "gap" },
+        { time: "16:00", label: "沖縄東中学校吹奏楽部", dur: 20 }, { time: "16:20", label: "転換・リハ", dur: 10, type: "gap" },
+        { time: "16:30", label: "轟-TODOROKI-", dur: 20 }, { time: "16:50", label: "転換・リハ", dur: 10, type: "gap" },
+        { time: "17:00", label: "いーどぅし", dur: 20 }, { time: "17:20", label: "転換・リハ", dur: 10, type: "gap" },
+        { time: "17:30", label: "Anly", dur: 20 }, { time: "17:50", label: "転換・リハ", dur: 10, type: "gap" },
+        { time: "18:00", label: "BEGIN 島袋優", dur: 20 }, { time: "18:20", label: "転換・リハ", dur: 10, type: "gap" },
+        { time: "18:30", label: "Rude-α", dur: 30, highlight: true }, { time: "19:00", label: "フィナーレ準備", dur: 15, type: "gap" },
+        { time: "19:15", label: "フィナーレ", dur: 15 }, { time: "19:30", label: "退場・お見送り", dur: 30, type: "gap" }, { time: "20:00", label: "終演 / 閉場" }
+    ];
+
+    const menuDetailsData = [
+        { name: "パンフレット ロゴ掲載", desc: "当日配布される全公式パンフレットの協賛ページに、貴社ロゴを美しく配置します。", img: "ここに画像のURLを貼り付ける_1" },
+        { name: "Instagram 個別投稿", desc: "公式アカウントにて、貴社の想いをストーリー・フィードにて個別発信します。", img: "ここに画像のURLを貼り付ける_2" },
+        { name: "公式Webサイト企業紹介", desc: "公式サイトの協賛一覧にて、貴社の紹介文・画像を掲載し継続的な認知を図ります。", img: "ここに画像のURLを貼り付ける_3" },
+        { name: "当日MC紹介", desc: "ステージ上にて、プロのMCが貴社名と応援メッセージを直接アピールします。", img: "ここに画像のURLを貼り付ける_4" },
+        { name: "パンフレット 記事掲載", desc: "プランに応じたサイズで、貴社の特集記事を執筆・掲載いたします。", img: "ここに画像のURLを貼り付ける_5" },
+        { name: "当日映像紹介", desc: "転換時の大型スクリーンにて、貴社のPR映像やロゴを大きく投影します。", img: "ここに画像のURLを貼り付ける_6" },
+        { name: "ノベルティ贈呈", desc: "限定の公式タオルやTシャツを、社内配布用・贈答用としてプレゼントいたします。", img: "ここに画像のURLを貼り付ける_7" },
+        { name: "ネーミングライツ", desc: "イベント名の冠に「presented by〜」として貴社名を冠し、露出を最大化します。", img: "ここに画像のURLを貼り付ける_8" },
+        { name: "ポスター 企業名掲載", desc: "告知ポスターに貴社名を明記し、幅広い地域への認知を広げます。", img: "ここに画像のURLを貼り付ける_9" },
+        { name: "フィナーレ登壇", desc: "出演者が勢揃いする感動的なステージ上で直接ご挨拶いただけます。", img: "ここに画像のURLを貼り付ける_10" }
+    ];
+
+    const tierDetails = {
+        50000: { name: "Entry Plan", features: ["パンフレットにて企業ロゴ掲載", "Instagramにてストーリー投稿", "公式Webサイトにて企業紹介掲載", "当日MC紹介"] },
+        100000: { name: "Standard Plan", features: ["パンフレットにて企業ロゴ掲載、1/2記事掲載", "Instagramにてストーリー・フィード投稿", "公式Webサイトにて企業紹介掲載", "当日映像紹介・MC紹介", "限定タオル5枚プレゼント"] },
+        200000: { name: "Priority Plan", features: ["パンフレットにて企業ロゴ掲載、1/2記事掲載", "Instagramにてストーリー・フィード投稿（1列）", "公式Webサイトにて企業紹介掲載", "当日映像紹介・MC紹介", "限定Tシャツ5枚、限定タオル5枚プレゼント"] },
+        300000: { name: "Special Plan", features: ["パンフレットにて企業ロゴ掲載、1P特別記事掲載", "Instagramいてストーリー・フィード個別投稿（2列）", "公式Webサイトにて企業紹介掲載(動画あり)", "当日映像紹介・MC紹介", "限定Tシャツ10枚、限定タオル10枚プレゼント"] },
+        500000: { name: "Partner Plan", features: ["ネーミングライツ権(presented by～", "ポスターにて企業名掲載", "パンフレットにて企業ロゴ掲載、1P特別記事掲載", "Instagramにてストーリー・フィード個別投稿（2列）", "公式Webサイトにて企業紹介掲載(動画あり)", "当日映像紹介・MC紹介", "限定Tシャツ10枚、限定タオル10枚プレゼント", "フィナーレ登壇OK(3名まで)"] }
+    };
+
+    let selectedTierAmt = 0;
+
+    function showTier(amt) {
+        selectedTierAmt = amt;
+        const data = tierDetails[amt];
+        document.querySelectorAll('.plan-card').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll(`.plan-btn-${amt}`).forEach(btn => btn.classList.add('active'));
+        
+        const html = `
+            <div class="flex flex-col md:flex-row justify-between items-start mb-8 gap-4 animate-fadeIn">
+                <div><h4 class="text-2xl serif-bold text-sky-900">${data.name}</h4><p class="text-stone-400 font-serif mt-1 italic">想いを繋ぐパートナーとして</p></div>
+                <div class="bg-white px-6 py-3 rounded-2xl border border-sky-100 shadow-sm"><span class="text-xs text-sky-400 font-bold block uppercase tracking-widest text-center">支援金額</span><div class="text-4xl text-sky-600 old-mincho-num tracking-wider mt-1">¥${amt.toLocaleString()}</div></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${data.features.map((f, i) => `<div class="benefit-item flex items-start gap-2 bg-white/60 p-3 rounded-xl border border-white text-xs text-stone-700 leading-snug" style="animation-delay: ${i * 0.05}s"><span class="w-5 h-5 bg-sky-100 text-sky-500 rounded-full flex-shrink-0 flex items-center justify-center text-[9px] mt-0.5">✓</span><span>${f}</span></div>`).join('')}
+            </div>
+            <div class="mt-12 text-center animate-fadeIn" style="animation-delay: 0.5s;">
+                <button onclick="goToCheckout(${amt})" class="bg-sky-600 hover:bg-sky-700 text-white px-12 py-4 rounded-full text-sm serif-bold transition-all shadow-lg hover:shadow-sky-200">このプランで応援する</button>
+            </div>
+        `;
+        document.querySelectorAll('.tier-content-container').forEach(container => { container.innerHTML = html; });
+    }
+
+    function goToCheckout(amt) {
+        selectedTierAmt = amt;
+        const data = tierDetails[amt];
+        document.getElementById('checkout-plan-name').innerText = data.name;
+        document.getElementById('checkout-plan-price').innerText = `¥${amt.toLocaleString()}`;
+        
+        const dynamicFields = document.getElementById('dynamic-fields');
+        dynamicFields.innerHTML = '';
+        if (amt >= 100000) { dynamicFields.innerHTML += `<div><label class="block text-sm font-bold text-stone-700 mb-2">パンフレット記事用テキスト <span class="text-stone-400 text-xs ml-1 font-normal">(後日提出可)</span></label><textarea id="form-article" rows="4" class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors" placeholder="パンフレットに掲載する詳細な記事内容をご記入ください。"></textarea></div>`; }
+        if (amt >= 300000) { dynamicFields.innerHTML += `<div><label class="block text-sm font-bold text-stone-700 mb-2">Web用PR動画リンク <span class="text-stone-400 text-xs ml-1 font-normal">(YouTube等のURL / 後日提出可)</span></label><input type="url" id="form-video-url" class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors" placeholder="https://..."></div>`; }
+        if (amt >= 500000) { dynamicFields.innerHTML += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-6"><div><label class="block text-sm font-bold text-stone-700 mb-2">ネーミングライツ希望表記 <span class="text-red-500 text-xs ml-1">*必須</span></label><input type="text" id="form-naming" required class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors" placeholder="例：株式会社〇〇"></div><div><label class="block text-sm font-bold text-stone-700 mb-2">フィナーレ登壇者名 <span class="text-stone-400 text-xs ml-1 font-normal">(最大3名 / 後日提出可)</span></label><input type="text" id="form-stage-names" class="w-full bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-colors" placeholder="例：代表取締役 山田太郎 他2名"></div></div>`; }
+        
+        document.getElementById('sponsorForm').reset();
+        toggleReceiptFields();
+        document.getElementById('checkout-form-area').classList.remove('hidden');
+        document.getElementById('checkout-confirm-area').classList.add('hidden');
+        document.getElementById('checkout-success-area').classList.add('hidden');
+        navigateTo('checkout');
+    }
+
+    function toggleReceiptFields() {
+        const isChecked = document.getElementById('form-need-receipt').checked;
+        const fields = document.getElementById('receipt-fields');
+        const companyName = document.getElementById('form-company').value;
+        const receiptNameInput = document.getElementById('form-receipt-name');
+        if (isChecked) { fields.classList.remove('hidden'); if (!receiptNameInput.value && companyName) receiptNameInput.value = companyName; } else { fields.classList.add('hidden'); }
+    }
+
+    function confirmOrder() {
+        const company = document.getElementById('form-company').value;
+        const email = document.getElementById('form-email').value;
+        const pr = document.getElementById('form-pr').value;
+        const userMsg = document.getElementById('form-sponsor-message').value;
+        const needReceipt = document.getElementById('form-need-receipt').checked;
+        const receiptName = document.getElementById('form-receipt-name').value;
+        const receiptAddr = document.getElementById('form-receipt-address').value;
+
+        document.getElementById('confirm-plan').innerText = `${tierDetails[selectedTierAmt].name} (¥${selectedTierAmt.toLocaleString()})`;
+        document.getElementById('confirm-company').innerText = company;
+        document.getElementById('confirm-email').innerText = email;
+        document.getElementById('confirm-pr').innerText = pr || "なし";
+        document.getElementById('confirm-sponsor-message').innerText = userMsg || "なし";
+        
+        const dynamicConfirm = document.getElementById('confirm-dynamic-fields');
+        dynamicConfirm.innerHTML = '';
+        if (selectedTierAmt >= 100000) { const article = document.getElementById('form-article').value || '後日提出'; dynamicConfirm.innerHTML += `<div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3 mt-3"><span class="font-bold text-stone-500">パンフレット記事</span><span class="sm:col-span-2 text-stone-800 whitespace-pre-wrap">${article}</span></div>`; }
+        if (selectedTierAmt >= 300000) { const videoUrl = document.getElementById('form-video-url').value || '後日提出'; dynamicConfirm.innerHTML += `<div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3 mt-3"><span class="font-bold text-stone-500">Web用PR動画リンク</span><span class="sm:col-span-2 text-stone-800 break-all">${videoUrl}</span></div>`; }
+        if (selectedTierAmt >= 500000) {
+            const naming = document.getElementById('form-naming').value; const stageNames = document.getElementById('form-stage-names').value || '後日提出';
+            dynamicConfirm.innerHTML += `<div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3 mt-3"><span class="font-bold text-stone-500">冠表記希望</span><span class="sm:col-span-2 text-stone-800">${naming}</span></div>`;
+            dynamicConfirm.innerHTML += `<div class="grid grid-cols-1 sm:grid-cols-3 border-b border-stone-200 pb-3 mt-3"><span class="font-bold text-stone-500">登壇者名</span><span class="sm:col-span-2 text-stone-800">${stageNames}</span></div>`;
+        }
+
+        let receiptHtml = needReceipt ? `<span class="text-green-600 font-bold">必要</span><br>` : `<span class="text-stone-400">不要</span>`;
+        if (needReceipt) { if (receiptName) receiptHtml += `<span class="text-xs text-stone-500">宛名：${receiptName}</span><br>`; if (receiptAddr) receiptHtml += `<span class="text-xs text-stone-500">住所：${receiptAddr}</span>`; }
+        document.getElementById('confirm-receipt').innerHTML = receiptHtml;
+
+        document.getElementById('checkout-form-area').classList.add('hidden');
+        document.getElementById('checkout-confirm-area').classList.remove('hidden');
+        window.scrollTo({ top: document.getElementById('view-checkout').offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function backToForm() {
+        document.getElementById('checkout-confirm-area').classList.add('hidden');
+        document.getElementById('checkout-form-area').classList.remove('hidden');
+    }
+
+    const gasUrl = "https://script.google.com/macros/s/AKfycbxQh9X-7NXAA-Gcx6HAjAelpyEerN0JyRTLTlrct8SbLJ8W7xx5KxdM8nTxyE76Z2Vb/exec"; 
+
+    async function submitOrder() {
+        const loading = document.getElementById('checkout-loading'); loading.classList.remove('hidden');
+        const honeypot = document.getElementById('sponsor-website-hp').value;
+        if (honeypot !== "") { setTimeout(() => { loading.classList.add('hidden'); document.getElementById('checkout-confirm-area').classList.add('hidden'); document.getElementById('checkout-success-area').classList.remove('hidden'); window.scrollTo({ top: document.getElementById('view-checkout').offsetTop - 80, behavior: 'smooth' }); }, 1000); return; }
+
+        const payload = {
+            type: 'sponsor', company: document.getElementById('form-company').value, email: document.getElementById('form-email').value, planName: tierDetails[selectedTierAmt].name, planAmount: selectedTierAmt, prText: document.getElementById('form-pr').value, userMessage: document.getElementById('form-sponsor-message').value, needReceipt: document.getElementById('form-need-receipt').checked, receiptName: document.getElementById('form-receipt-name').value, receiptAddr: document.getElementById('form-receipt-address').value,
+            article: document.getElementById('form-article') ? document.getElementById('form-article').value : '', videoUrl: document.getElementById('form-video-url') ? document.getElementById('form-video-url').value : '', naming: document.getElementById('form-naming') ? document.getElementById('form-naming').value : '', stageNames: document.getElementById('form-stage-names') ? document.getElementById('form-stage-names').value : ''
+        };
+
+        try {
+            if (gasUrl === "YOUR_GAS_WEB_APP_URL" || !gasUrl.startsWith("https://script.google.com/")) { alert("【エラー】魔法のURLが正しく設定されていません！"); loading.classList.add('hidden'); return; }
+            await fetch(gasUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
+
+            const flowList = document.getElementById('success-flow-list');
+            let flowHtml = `<li>実行委員会より、協賛金の<span class="font-bold text-stone-800">振込先口座情報</span>をメールにてご案内いたします。</li><li>ご入金が確認できましたら、パンフレット等へ掲載する<span class="font-bold text-stone-800">「企業ロゴ画像データ (PNG/JPEG推奨)」</span>のご提出についてご案内させていただきます。</li>`;
+            if (selectedTierAmt >= 100000) {
+                let extraItems = ["当日投影用の「PR映像またはスライド画像データ」"];
+                if (selectedTierAmt >= 300000 && !payload.videoUrl) extraItems.push("Web掲載用の「PR動画リンク」");
+                if (selectedTierAmt >= 500000 && !payload.stageNames) extraItems.push("フィナーレへの「ご登壇者様のお名前」");
+                if (document.getElementById('form-article') && !payload.article) extraItems.push("パンフレット掲載用の「記事テキスト」");
+                if (extraItems.length > 0) flowHtml += `<li>あわせて、プラン特典に必要な<span class="font-bold text-stone-800">${extraItems.join('、')}</span>につきましても、後日担当者よりヒアリング及びご提出のお願いをご連絡いたします。</li>`;
+                flowHtml += `<li>プレゼント用の<span class="font-bold text-stone-800">ノベルティ（タオル・Tシャツ等）</span>の送付先やサイズ希望につきましても、別途確認させていただきます。</li>`;
+            }
+            flowList.innerHTML = flowHtml;
+            loading.classList.add('hidden'); document.getElementById('checkout-confirm-area').classList.add('hidden'); document.getElementById('checkout-success-area').classList.remove('hidden'); window.scrollTo({ top: document.getElementById('view-checkout').offsetTop - 80, behavior: 'smooth' });
+        } catch (error) { console.error('送信エラー:', error); alert("通信エラーが発生しました。"); loading.classList.add('hidden'); }
+    }
+
+    async function submitSupportMessage() {
+        const nameInput = document.getElementById('support-name').value.trim(); const msgInput = document.getElementById('support-msg').value.trim(); const hpInput = document.getElementById('support-website-hp').value; const spinner = document.getElementById('support-spinner');
+        if (!msgInput) { alert("メッセージをご入力ください。"); return; }
+        spinner.classList.remove('hidden');
+        if (hpInput !== "") { setTimeout(() => { spinner.classList.add('hidden'); document.getElementById('support-form-area').classList.add('hidden'); document.getElementById('support-success-area').classList.remove('hidden'); }, 1000); return; }
+
+        const payload = { type: 'support', name: nameInput || "匿名希望", message: msgInput };
+        try {
+            await fetch(gasUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
+            spinner.classList.add('hidden'); document.getElementById('support-form-area').classList.add('hidden'); document.getElementById('support-success-area').classList.remove('hidden');
+            addLocalTickerMessage(payload.name, payload.message);
+        } catch (error) { alert("通信エラーが発生しました。"); spinner.classList.add('hidden'); }
+    }
+
+    function resetSupportForm() { document.getElementById('support-name').value = ''; document.getElementById('support-msg').value = ''; document.getElementById('support-success-area').classList.add('hidden'); document.getElementById('support-form-area').classList.remove('hidden'); }
+
+    /* 表示切替 */
+    function navigateTo(viewId, hashId = null, dataId = null) {
+        document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active-view'));
+        if (viewId === 'history-detail' && dataId) renderHistory(dataId);
+        if (viewId === 'artist-detail' && dataId) renderArtistDetail(dataId);
+        const target = document.getElementById(`view-${viewId}`); if(target) target.classList.add('active-view');
+        window.scrollTo({ top: hashId ? document.getElementById(hashId).offsetTop - 120 : 0, behavior: 'smooth' });
+    }
+
+    /* 過去の記録 描画（YouTubeライブ形式に対応・どんなURLでも読み取れるように強化！） */
+    function renderHistory(id) {
+        const data = historyData[id];
+        let ytEmbed = "";
+        
+        // YouTubeのURLが設定されているかチェック
+        if (data.youtubeUrl && !data.youtubeUrl.includes("ここに")) {
+            ytEmbed = `<div class="mb-16"><h3 class="text-xl serif-bold text-stone-700 mb-8 border-b border-stone-200 pb-3 text-left">当日の映像</h3><div class="text-center"><a href="${data.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-full text-sm font-bold transition-all shadow-md hover:shadow-lg"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122-2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>YouTube で動画を見る</a></div></div>`;
+        }
+
+        let artistsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">`;
+        data.artists.forEach(aid => {
+            const a = artistsData[aid]; if(!a) return;
+            const guestBadge = a.isGuest ? `<span class="text-[10px] bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded font-bold inline-block">特別出演</span>` : '';
+            artistsHtml += `<div class="artist-card p-8 rounded-[2rem] bg-white/60" onclick="navigateTo('artist-detail', null, '${aid}')">
+                <div class="aspect-square rounded-2xl mb-4 overflow-hidden bg-stone-100 flex items-center justify-center">
+                    <img src="${getSafeImageUrl(a.img)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span style="display:none;" class="text-4xl">${a.icon}</span>
+                </div>
+                <div class="h-6 flex items-center mb-2">${guestBadge}</div>
+                <h3 class="text-xl serif-bold mb-3 text-stone-800">${a.name}</h3><p class="text-xs text-stone-500 font-serif leading-relaxed whitespace-pre-wrap">${a.shortDesc}</p>
+            </div>`;
+        });
+        artistsHtml += `</div>`;
+
+        document.getElementById('history-detail-content').innerHTML = `
+            <div class="text-center mb-16"><span class="text-sky-500 old-mincho-num tracking-[0.4em] text-lg mb-3 block">${data.year}</span><h2 class="text-4xl serif-bold text-stone-800 mb-6">${data.title}</h2><p class="text-stone-500 font-serif">${data.desc}</p></div>
+            <div class="mb-16"><h3 class="text-xl serif-bold text-stone-700 mb-8 border-b border-stone-200 pb-3">当時のポスター</h3><div class="text-center"><img src="${getSafeImageUrl(data.poster)}" class="max-w-sm w-full mx-auto shadow-lg" onerror="this.style.display='none'"></div></div>
+            ${ytEmbed}
+            <div class="mb-16"><h3 class="text-xl serif-bold text-stone-700 mb-8 border-b border-stone-200 pb-3">出演アーティスト</h3>${artistsHtml}</div>
+            <div><h3 class="text-xl serif-bold text-stone-700 mb-8 border-b border-stone-200 pb-3">当日の会場雰囲気</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3">${data.photos.filter(p => !p.includes("ここに")).map(p => `<div class="aspect-square rounded-xl overflow-hidden bg-stone-100 shadow-sm"><img src="${getSafeImageUrl(p)}" class="w-full h-full object-cover" onerror="this.style.display='none'"></div>`).join('')}</div></div>
+        `;
+    }
+
+    function renderArtistDetail(id) {
+        const artist = artistsData[id]; const guestBadge = artist.isGuest ? `<span class="text-xs font-bold text-yellow-600 bg-yellow-100 px-3 py-1 rounded-full w-max mb-4">特別出演</span>` : '';
+        let snsHtml = '';
+        if(artist.sns) { snsHtml = `<div class="flex gap-3 mt-8 pt-6 border-t border-stone-100">`; if(artist.sns.instagram) snsHtml += `<a href="${artist.sns.instagram}" target="_blank" class="w-10 h-10 rounded-full border border-stone-200 flex items-center justify-center transition-all ${snsIcons.instagram.style}">${snsIcons.instagram.svg}</a>`; if(artist.sns.x) snsHtml += `<a href="${artist.sns.x}" target="_blank" class="w-10 h-10 rounded-full border border-stone-200 flex items-center justify-center transition-all ${snsIcons.x.style}">${snsIcons.x.svg}</a>`; if(artist.sns.youtube) snsHtml += `<a href="${artist.sns.youtube}" target="_blank" class="w-10 h-10 rounded-full border border-stone-200 flex items-center justify-center transition-all ${snsIcons.youtube.style}">${snsIcons.youtube.svg}</a>`; snsHtml += `</div>`; }
+        let videoOverlayHtml = ''; if(artist.video) { videoOverlayHtml = `<div id="video-overlay-${id}" class="absolute inset-0 bg-white/85 backdrop-blur-sm opacity-0 transition-opacity duration-[2000ms] flex items-center justify-center pointer-events-none z-10"><video src="${artist.video}" autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover opacity-60 video-blend"></video></div>`; }
+        document.getElementById('artist-detail-content').innerHTML = `
+            <div class="flex flex-col md:flex-row text-left min-h-[400px]">
+                <div class="w-full md:w-2/5 aspect-square bg-sky-50 flex items-center justify-center shadow-inner overflow-hidden relative">
+                    <img src="${getSafeImageUrl(artist.img)}" alt="${artist.name}" class="absolute inset-0 w-full h-full object-cover z-0" onerror="this.style.display='none'; this.parentNode.innerText='${artist.icon}'">
+                    ${videoOverlayHtml}
+                </div>
+                <div class="w-full md:w-3/5 p-8 md:p-12 flex flex-col">
+                    ${guestBadge}<h2 class="text-3xl serif-bold mb-6 text-stone-800">${artist.name}</h2>
+                    <p class="text-sm md:text-base font-serif text-stone-600 leading-loose whitespace-pre-wrap">${artist.fullDesc}</p>
+                    ${snsHtml}
+                    <div class="mt-auto pt-6 ${!artist.sns ? 'border-t border-stone-100' : ''}">
+                        <button onclick="navigateTo('home', 'artists')" class="text-sky-600 hover:text-sky-800 text-sm font-serif transition-colors flex items-center gap-2"><span>←</span> 前の画面へ戻る</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        if(artist.video) { setTimeout(() => { const overlay = document.getElementById(`video-overlay-${id}`); if(overlay) overlay.classList.remove('opacity-0'); }, 1500); }
+    }
+
+    function renderLists() {
+        let artistHtml = '';
+        mainArtists.forEach(id => {
+            const artist = artistsData[id];
+            if (artist) {
+                const guestBadge = artist.isGuest ? `<span class="text-[10px] bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded font-bold inline-block">特別出演</span>` : '';
+                artistHtml += `<div class="artist-card p-8 rounded-[2rem] text-left" onclick="navigateTo('artist-detail', null, '${id}')">
+                    <div class="aspect-square rounded-2xl mb-4 flex items-center justify-center shadow-inner overflow-hidden border border-white/50 bg-stone-100">
+                        <img src="${getSafeImageUrl(artist.img)}" alt="${artist.name}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span style="display:none;" class="text-4xl">${artist.icon}</span>
+                    </div>
+                    <div class="h-6 flex items-center mb-2">${guestBadge}</div><h3 class="text-xl serif-bold mb-3 text-stone-800">${artist.name}</h3>
+                    <p class="text-xs text-stone-500 font-serif leading-relaxed whitespace-pre-wrap">${artist.shortDesc}</p>
+                </div>`;
+            }
+        });
+        document.querySelectorAll('.artist-grid-container').forEach(el => el.innerHTML = artistHtml);
+        
+        let programHtml = '';
+        schedule.forEach(item => {
+            if(item.type === 'gap') { programHtml += `<div class="flex gap-10 items-center pl-16 py-1"><span class="text-[10px] text-stone-300 w-12 old-mincho-num tracking-widest">${item.time}</span><p class="text-[10px] text-stone-400 italic">... ${item.label} ${item.dur ? `(<span class="old-mincho-num mx-0.5">${item.dur}</span>分)` : ''}</p></div>`; return; }
+            programHtml += `<div class="flex items-start gap-4 md:gap-10 relative"><div class="w-12 text-right pt-4 text-xs old-mincho-num tracking-widest ${item.highlight ? 'text-sky-600' : 'text-stone-400'}">${item.time}</div><div class="flex-1 p-5 ${item.highlight ? 'bg-sky-50 border-sky-200 shadow-sm' : 'bg-white border-stone-100'} rounded-2xl border flex justify-between items-center transition-all hover:border-sky-100"><span class="serif-bold text-stone-800">${item.label}</span>${item.dur ? `<span class="text-[10px] text-stone-400 bg-stone-50 px-2 py-1 rounded"><span class="old-mincho-num mx-0.5">${item.dur}</span>分</span>` : ''}</div></div>`;
+        });
+        document.querySelectorAll('.program-list-container').forEach(el => el.innerHTML = programHtml);
+        
+        let companyHtml = '';
+        [{ name: "琉球サンゴ生命", type: "特別協賛", desc: "沖縄の未来に安心を。" }, { name: "美ら島建設株式会社", type: "ゴールド", desc: "想いをカタチに、街を豊かに。" }].forEach(c => {
+            companyHtml += `<div class="company-card p-8 rounded-[2rem]"><span class="text-[9px] border border-sky-100 text-sky-500 px-3 py-1 rounded-full font-bold uppercase mb-4 inline-block tracking-widest">${c.type}</span><h3 class="text-xl serif-bold mb-2 text-stone-800">${c.name}</h3><p class="text-sm text-stone-500 font-serif">${c.desc}</p></div>`;
+        });
+        const companyGrid = document.getElementById('company-grid');
+        if (companyGrid) companyGrid.innerHTML = companyHtml;
+        
+        let detailHtml = '';
+        menuDetailsData.forEach((menu, i) => {
+            detailHtml += `<div class="detail-card rounded-[2.5rem] overflow-hidden shadow-sm flex flex-col md:flex-row gap-8 items-center p-8 bg-white/60 transition-all hover:bg-white/80"><div class="w-full md:w-1/2"><h3 class="text-2xl font-bold mb-4 text-stone-800">${menu.name}</h3><p class="text-stone-600 font-serif leading-loose text-sm">${menu.desc}</p></div><div class="w-full md:w-1/2 aspect-video rounded-3xl overflow-hidden shadow-sm border border-white bg-stone-50 flex items-center justify-center"><img src="${getSafeImageUrl(menu.img)}" alt="${menu.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span style="display:none;" class="text-stone-400 text-xs">Image</span></div></div>`;
+        });
+        const menuDetailList = document.getElementById('menu-detail-list');
+        if (menuDetailList) menuDetailList.innerHTML = detailHtml;
+
+        fetchTickerData();
+    }
+
+    function generateShareImage() {
+        const nameInput = document.getElementById('share-name').value.trim(); const name = nameInput || '私';
+        const canvas = document.getElementById('share-canvas'); const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.4)'; ctx.beginPath(); ctx.arc(900, 150, 400, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'; ctx.beginPath(); ctx.arc(150, 900, 300, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 15; ctx.strokeRect(40, 40, 1000, 1000);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#0284c7'; ctx.font = 'bold 50px "Shippori Mincho", serif'; ctx.fillText('MUSIC & PEACE FESTIVAL 2026', 540, 200);
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 100px "Shippori Mincho", serif'; ctx.fillText('うむいのわ', 540, 320); ctx.fillStyle = '#fde047'; ctx.fillRect(490, 380, 100, 4);
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 60px "Shippori Mincho", serif'; ctx.fillText(`${name} は`, 540, 580);
+        ctx.font = 'bold 70px "Shippori Mincho", serif'; ctx.fillText(`「うむいのわ」を`, 540, 700); ctx.fillText(`応援しています！`, 540, 800);
+        ctx.fillStyle = '#0ea5e9'; ctx.font = 'bold 35px sans-serif'; ctx.fillText('#うむいのわ  #慰霊の日  #平和の想い', 540, 960);
+        const imgUrl = canvas.toDataURL('image/png'); document.getElementById('share-preview').src = imgUrl; document.getElementById('share-result-area').classList.remove('hidden'); document.getElementById('download-btn').href = imgUrl;
+        const shareText = encodeURIComponent(`【うむいのわ】を応援しています！🕊️✨\n音楽で平和の想い（うむい）を繋ぐイベント\n\n詳細はこちら👇\n`); const shareUrl = encodeURIComponent(window.location.href); const hashtags = encodeURIComponent(`うむいのわ,慰霊の日`); document.getElementById('x-share-btn').href = `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}&hashtags=${hashtags}`;
+    }
+
+    let currentTickerMessages = [
+        { name: "琉球サンゴ生命 様", msg: "素晴らしい取り組みですね。応援しています！" },
+        { name: "株式会社オキナワ未来 様", msg: "子どもたちのために、共に光を繋ぎましょう。" },
+        { name: "匿名希望", msg: "毎年慰霊の日を大切に過ごしています。がんばってください。" }
+    ];
+
+    async function fetchTickerData() {
+        try { const response = await fetch(gasUrl); const data = await response.json(); if(data && data.length > 0) currentTickerMessages = data; } catch(e) { console.log("最新メッセージの取得に失敗したため、初期データを表示します。"); }
+        renderTicker();
+    }
+
+    function renderTicker() {
+        let tickerContent = ''; currentTickerMessages.forEach(m => { tickerContent += `<div class="inline-flex items-center mx-10 text-sm font-serif text-stone-700"><span class="text-sky-500 mr-2 text-lg">✦</span><span class="font-bold mr-3 text-sky-800">${m.name}</span> <span class="mr-3 text-stone-400">からのメッセージ：</span><span class="text-stone-600 font-medium">「${m.msg}」</span></div>`; });
+        const track = document.getElementById('ticker-track'); track.innerHTML = tickerContent.repeat(4);
+    }
+
+    function addLocalTickerMessage(name, msg) { currentTickerMessages.unshift({ name: name, msg: msg }); renderTicker(); }
+
+    function initReveal() {
+        const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); }); }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    window.onload = () => { 
+        initThree(); 
+        renderLists(); 
+        showTier(50000); 
+        initReveal(); 
+        document.fonts.ready.then(() => { console.log("Fonts loaded."); }); 
+    };
+</script>
+</body>
+</html>
